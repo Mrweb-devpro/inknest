@@ -3,6 +3,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -26,7 +27,6 @@ export const metadata: Metadata = {
   description:
     "InkNest is a calm, offline-first personal notebook with a premium writing experience, folder organization, and instant search.",
   authors: [{ name: "InkNest" }],
-  themeColor: "#c2632a",
   icons: {
     icon: "/favicon.ico",
   },
@@ -61,7 +61,22 @@ export default function RootLayout({
       className={`${inter.variable} ${fraunces.variable} ${mono.variable}`}
     >
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+
+          <Toaster
+            position="top-center"
+            theme="light"
+            toastOptions={{
+              style: {
+                background: "var(--card)",
+                border: "1px solid var(--border)",
+                color: "var(--ink)",
+                fontFamily: "var(--font-sans)",
+              },
+            }}
+          />
+        </Providers>
       </body>
     </html>
   );

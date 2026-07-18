@@ -13,8 +13,15 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ChangeEvent } from "react";
-import { logIn, signUp } from "@/lib/firebase/auth-actions";
+import {
+  logIn,
+  logInWithGitHub,
+  logInWithGoogle,
+  signUp,
+} from "@/lib/firebase/auth-actions";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { firebaseAuthErrorMessage } from "@/lib/firebase/error-message";
 
 /**
  * InkNest — Authentication page
@@ -180,14 +187,19 @@ export default function AuthPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (mode === "signup" && form.password !== form.confirm) {
+      toast.error("Passwords don't match.");
+      return;
+    }
+
     setLoading(true);
     try {
       if (mode === "signup") {
-        if (form.password !== form.confirm)
-          throw new Error("Passwords don't match");
         await signUp(form.name, form.email, form.password);
+        toast.success("Account created — welcome to InkNest.");
       } else {
         await logIn(form.email, form.password);
+        toast.success("Signed in — welcome back.");
       }
       router.push("/"); // or wherever your dashboard lives
     } catch (err) {
@@ -198,9 +210,26 @@ export default function AuthPage() {
             ? err
             : "An unknown error occurred";
 
-      setError(message);
+      toast.error(firebaseAuthErrorMessage(err));
     } finally {
       setLoading(false);
+    }
+  };
+  const handleGoogle = async () => {
+    try {
+      await logInWithGoogle();
+      router.push("/");
+    } catch (err) {
+      toast.error(firebaseAuthErrorMessage(err));
+    }
+  };
+
+  const handleGithub = async () => {
+    try {
+      await logInWithGitHub();
+      router.push("/");
+    } catch (err) {
+      toast.error(firebaseAuthErrorMessage(err));
     }
   };
 
@@ -620,6 +649,7 @@ export default function AuthPage() {
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.backgroundColor = "var(--paper)")
                   }
+                  onClick={handleGoogle}
                 >
                   <GoogleMark />
                   Google
@@ -639,6 +669,7 @@ export default function AuthPage() {
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.backgroundColor = "var(--paper)")
                   }
+                  onClick={handleGithub}
                 >
                   <Github className="size-4" />
                   GitHub

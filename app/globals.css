@@ -49,6 +49,7 @@
   --paper: oklch(0.972 0.018 82); /* cream */
   --ink: oklch(0.24 0.02 60); /* warm near-black */
   --warm: oklch(0.62 0.14 42); /* terracotta accent */
+  --warm-dark: oklch(0.48 0.14 42);
   --brass: oklch(62.894% 0.11014 83.04);
 
   --background: oklch(0.965 0.02 82);
